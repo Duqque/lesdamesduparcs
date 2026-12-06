@@ -100,13 +100,13 @@ export async function buildEmail(job: Pick<EmailJob, "type" | "payload">): Promi
       };
     }
     case "MEMBERSHIP_CONFIRMATION": {
-      // Nouvelle adhérente : e-mail de bienvenue modifiable (Communication > Modèles), avec l'invitation au Discord privé.
+      // Nouvelle adhérente : e-mail de bienvenue modifiable (Communication > Modèles), sans lien vers l'espace privé.
       if (!p.renewal) {
         await ensureTemplates();
         const t = await templates.findOne((x) => x.key === "membership_welcome");
         if (t) {
-          // Plus de lien d'invitation dans l'e-mail : Discord se connecte depuis l'espace membre (adhésion vérifiée à chaque fois).
-          const discord = `${o}/profil#espace-prive`;
+          // Plus aucun lien Discord dans l'e-mail : la variable reste vide pour que le bloc {{#discord}} d'un modèle déjà enregistré disparaisse.
+          const discord = "";
           const end = s(p.endDate);
           const vars = {
             prenom: s(p.firstName),

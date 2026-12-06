@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { CheckCircle2, Download, FileText, LogOut, MessagesSquare, QrCode as QrIcon } from "lucide-react";
+import { CheckCircle2, Download, FileText, LogOut, QrCode as QrIcon } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { MemberCard } from "@/components/member/MemberCard";
 import { useMemberData, type MemberSpace as MemberSpaceData } from "@/components/member/useMemberData";
@@ -63,7 +63,7 @@ function AdhesionSection({ season, endsAt, flash }: { season: string; endsAt: st
   const label = state === "expired" ? "Renouveler mon adhésion" : state === "pending" ? "Finaliser mon adhésion" : "Adhérer pour la saison";
   return (
     <Section id="adhesion" title="Mon adhésion">
-      {flash === "paye" && <p role="status" className="mb-6 rounded-[12px] border border-emerald-400/30 bg-emerald-400/10 px-5 py-4 font-body text-[14.5px] leading-[1.7] text-emerald-100">Paiement reçu, merci ! Votre adhésion est active.</p>}
+      {flash === "paye" && <p role="status" className="mb-6 rounded-[12px] border border-emerald-400/30 bg-emerald-400/10 px-5 py-4 font-body text-[14.5px] leading-[1.7] text-emerald-100">Paiement reçu, merci ! Votre adhésion est active. Un lien privé vous sera envoyé par e-mail pour vous connecter à la messagerie privée.</p>}
       {flash === "attente" && <p role="status" className="mb-6 rounded-[12px] border border-amber-400/30 bg-amber-400/10 px-5 py-4 font-body text-[14.5px] leading-[1.7] text-amber-100">Votre paiement n’est pas encore confirmé. Il sera enregistré dès réception de la confirmation de HelloAsso.</p>}
       {flash === "erreur" && <p role="alert" className="mb-6 rounded-[12px] border border-red-400/30 bg-red-400/10 px-5 py-4 font-body text-[14.5px] leading-[1.7] text-red-100">Le paiement n’a pas abouti. Vous pouvez réessayer ci-dessous.</p>}
       {state === "active" || state === "suspended" ? (
@@ -257,83 +257,12 @@ function PhotoSection({ member, refresh }: { member: MemberSpaceData["member"]; 
   );
 }
 
-/**
- * Espace Discord : jamais un simple lien à partager. Trois états possibles (cahier des charges, §16) : jamais connectée
- * (connexion OAuth2, qui vérifie l'adhésion côté serveur avant de rediriger vers Discord), connectée (pseudo affiché,
- * accès direct au serveur), adhésion expirée (accès retiré, invite au renouvellement).
- */
-function DiscordSection({ discord, membershipActive, flash }: { discord: MemberSpaceData["discord"]; membershipActive: boolean; flash?: string }) {
-  const { refresh } = useAuth();
-  const [asking, setAsking] = useState(false);
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    if (flash) void refresh();
-  }, [flash, refresh]);
-
-  async function disconnect() {
-    setBusy(true);
-    try {
-      await fetch("/api/discord/disconnect", { method: "POST" });
-      window.location.href = "/api/discord/authorize";
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Section id="espace-prive" title="Mon espace privé">
-      <p className="max-w-xl text-mist t-lead">Rejoignez l’espace privé des Dames du Parc pour échanger avec les autres membres, organiser les déplacements et suivre les annonces du groupe.</p>
-
-      {flash === "deja-associe" && <p role="alert" className="mt-4 max-w-xl font-body text-[14px] leading-[1.7] text-amber-100">Ce compte Discord est déjà associé à un autre compte Les Dames du Parc. Contactez l&rsquo;équipe si vous pensez qu&rsquo;il s&rsquo;agit d&rsquo;une erreur.</p>}
-      {flash === "erreur" && <p role="alert" className="mt-4 max-w-xl font-body text-[14px] leading-[1.7] text-amber-100">La connexion à Discord a échoué. Réessayez dans un instant.</p>}
-      {flash === "role-en-attente" && <p role="status" className="mt-4 max-w-xl font-body text-[14px] leading-[1.7] text-amber-100">Compte associé : le rôle sera attribué très prochainement.</p>}
-      {flash === "indisponible" && <p role="alert" className="mt-4 max-w-xl font-body text-[14px] leading-[1.7] text-amber-100">La connexion Discord n&rsquo;est pas encore disponible. Réessayez plus tard.</p>}
-
-      {!membershipActive ? (
-        <>
-          <p className="mt-4 max-w-xl font-body text-[14px] leading-[1.7] text-amber-100">Votre adhésion a expiré. L&rsquo;accès à l&rsquo;espace privé Discord est réservé aux adhérentes actives.</p>
-          <Link href="/rejoindre-le-groupe" className="mt-6 inline-flex h-[52px] items-center justify-center gap-3 rounded-[10px] border border-[#ff6b80]/45 bg-[linear-gradient(180deg,#e51b36_0%,#b30d27_100%)] px-6 font-body text-[14.5px] font-medium text-white hover:brightness-110">Renouveler mon adhésion</Link>
-        </>
-      ) : discord.connected ? (
-        <>
-          <p className="mt-6 flex items-center gap-2 font-body text-[14.5px] text-white/85">
-            <span aria-hidden className="size-2.5 rounded-full bg-emerald-400" /> Compte Discord connecté — <span className="font-medium text-white">@{discord.username}</span>
-          </p>
-          <div className="mt-4 flex flex-wrap items-center gap-4">
-            <a href={discord.appUrl ?? "https://discord.com/channels/@me"} target="_blank" rel="noopener noreferrer" className="inline-flex h-[52px] items-center justify-center gap-3 rounded-[10px] border border-[#8f9bff]/50 bg-[linear-gradient(180deg,#5865f2_0%,#4752c4_100%)] px-6 font-body text-[14.5px] font-medium text-white hover:brightness-110">
-              <MessagesSquare aria-hidden className="size-[20px]" strokeWidth={1.8} /> Accéder à Discord
-            </a>
-            <button type="button" onClick={() => setAsking(true)} className="font-body text-[13px] text-mist underline-offset-4 hover:text-white hover:underline">Modifier mon compte Discord</button>
-          </div>
-        </>
-      ) : (
-        <a href="/api/discord/authorize" className="mt-6 inline-flex h-[52px] items-center justify-center gap-3 rounded-[10px] border border-[#8f9bff]/50 bg-[linear-gradient(180deg,#5865f2_0%,#4752c4_100%)] px-6 font-body text-[14.5px] font-medium text-white hover:brightness-110">
-          <MessagesSquare aria-hidden className="size-[20px]" strokeWidth={1.8} /> Connecter mon compte Discord
-        </a>
-      )}
-      <p className="mt-4 max-w-xl font-body text-[13px] leading-[1.7] text-mist">Votre compte Discord est associé à votre compte Les Dames du Parc : il n&rsquo;est ni transférable, ni partageable.</p>
-
-      {asking && (
-        <ConfirmDialog
-          message="Modifier votre compte Discord ? L'association actuelle sera supprimée et le rôle retiré ; vous serez redirigée vers Discord pour en connecter un nouveau."
-          confirmLabel={busy ? "…" : "Modifier"}
-          onCancel={() => setAsking(false)}
-          onConfirm={() => {
-            setAsking(false);
-            void disconnect();
-          }}
-        />
-      )}
-    </Section>
-  );
-}
-
-function MemberSpace({ welcome, adhesion, discordFlash }: { welcome: boolean; adhesion?: string; discordFlash?: string }) {
+function MemberSpace({ welcome, adhesion }: { welcome: boolean; adhesion?: string }) {
   const { data, refresh } = useMemberData();
   const { session } = useAuth();
   const validated = session.status === "member" && session.membership === "active";
   if (!data) return <p className="mt-8 font-body text-mist">Chargement de votre espace…</p>;
-  const { member, verifyUrl, discord, transactions: tx, benefits, offers, membership, orders } = data;
+  const { member, verifyUrl, transactions: tx, benefits, offers, membership, orders } = data;
   const minor = isMinor(member.birthDate, member.joinedAt.slice(0, 10));
   // Compte client (sans adhésion) : billets, commandes et informations, sans carte, attestation ni espace privé.
   const client = member.accountType === "client";
@@ -342,7 +271,7 @@ function MemberSpace({ welcome, adhesion, discordFlash }: { welcome: boolean; ad
       {welcome && (
         <p role="status" className="flex items-start gap-3 rounded-[12px] border border-emerald-400/30 bg-emerald-400/10 px-5 py-4 font-body text-[14.5px] leading-[1.7] text-emerald-100">
           <CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0" strokeWidth={1.7} />
-          Bienvenue chez les Dames du Parc ! Votre compte est créé, votre carte membre et votre attestation PDF sont prêtes.
+          Bienvenue chez les Dames du Parc ! Votre compte est créé, votre carte membre et votre attestation PDF sont prêtes. Un lien privé vous sera envoyé par e-mail pour vous connecter à la messagerie privée.
         </p>
       )}
 
@@ -378,8 +307,6 @@ function MemberSpace({ welcome, adhesion, discordFlash }: { welcome: boolean; ad
       </>)}
 
       <TicketsSection tickets={data.tickets ?? []} refresh={refresh} />
-
-      {!client && <DiscordSection discord={discord} membershipActive={validated} flash={discordFlash} />}
 
       {!client && (
       <Section id="attestation" title="Mon attestation">
@@ -563,7 +490,7 @@ function PasswordForm() {
   );
 }
 
-export function ProfilClient({ welcome, adhesion, discord }: { welcome: boolean; adhesion?: string; discord?: string }) {
+export function ProfilClient({ welcome, adhesion }: { welcome: boolean; adhesion?: string }) {
   const { session, logout } = useAuth();
   return (
     <main className="mx-auto max-w-[860px] px-[var(--gutter)] pb-32 pt-[200px] md:pt-[250px]">
@@ -584,7 +511,7 @@ export function ProfilClient({ welcome, adhesion, discord }: { welcome: boolean;
         </>
       )}
 
-      {session.status === "member" && <MemberSpace welcome={welcome} adhesion={adhesion} discordFlash={discord} />}
+      {session.status === "member" && <MemberSpace welcome={welcome} adhesion={adhesion} />}
 
       {session.status === "admin" && (
         <>

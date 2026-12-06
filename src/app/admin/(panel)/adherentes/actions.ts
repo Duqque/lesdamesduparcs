@@ -496,7 +496,7 @@ export async function validateMemberCardAction(id: string, formData: FormData) {
   }
   await audit(ctx, "paiement", "adhérente", `Carte de membre validée manuellement (${method}) : ${m.firstName} ${m.lastName}`, { entityId: id });
   revalidatePath("/admin/adherentes");
-  back(id, { ok: "Carte de membre validée : le QR code est valide et la membre en est informée par e-mail." });
+  back(id, { ok: "Carte de membre validée : le QR code est valide et la membre en est informée par e-mail. Pensez à lui envoyer son lien privé de connexion à la messagerie privée." });
 }
 
 /** Dates exactes de début et de fin de l'adhésion en cours. */
