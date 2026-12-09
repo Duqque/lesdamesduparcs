@@ -100,13 +100,11 @@ export async function buildEmail(job: Pick<EmailJob, "type" | "payload">): Promi
       };
     }
     case "MEMBERSHIP_CONFIRMATION": {
-      // Nouvelle adhérente : e-mail de bienvenue modifiable (Communication > Modèles), avec l'invitation au Discord privé.
+      // Nouvelle adhérente : e-mail de bienvenue modifiable (Communication > Modèles).
       if (!p.renewal) {
         await ensureTemplates();
         const t = await templates.findOne((x) => x.key === "membership_welcome");
         if (t) {
-          // Plus de lien d'invitation dans l'e-mail : Discord se connecte depuis l'espace membre (adhésion vérifiée à chaque fois).
-          const discord = `${o}/profil#espace-prive`;
           const end = s(p.endDate);
           const vars = {
             prenom: s(p.firstName),
@@ -115,11 +113,9 @@ export async function buildEmail(job: Pick<EmailJob, "type" | "payload">): Promi
             saison_courte: s(p.season).replace(/\s*\/\s*/, "–"),
             // L'adhésion court jusqu'à 23h59 le dernier jour ; une durée en mois (horaire quelconque) n'affiche que la date.
             fin: `${new Date(`${end.slice(0, 10)}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}${end.slice(10, 19) === "T23:59:59" ? " à 23h59" : ""}`,
-            discord,
             espace: `${o}/profil`,
           };
-          const withBlock = t.body.replace(/\{\{#discord\}\}([\s\S]*?)\{\{\/discord\}\}/g, (_, inner: string) => (discord ? inner : ""));
-          return { kind: "membership_welcome", subject: fill(t.subject, vars), body: fill(withBlock, vars).replace(/\n{3,}/g, "\n\n"), signature: false };
+          return { kind: "membership_welcome", subject: fill(t.subject, vars), body: fill(t.body, vars).replace(/\n{3,}/g, "\n\n"), signature: false };
         }
       }
       return {

@@ -3,10 +3,9 @@ import { getSession } from "@/lib/server/session";
 import { getMemberByNumber, listOrdersByMember, listRegistrationsByMember, toPublic } from "@/lib/server/store";
 import { getAllEventsAdmin } from "@/lib/server/events";
 import { eventStartMs, mapsUrl, reactivationState, ticketValid } from "@/lib/server/tickets";
-import { getTransactions, membershipState, membershipsOf, syncMemberships } from "@/lib/server/business";
+import { getTransactions, membershipsOf, syncMemberships } from "@/lib/server/business";
 import { invoices } from "@/lib/server/invoice";
 import { benefitsDb, offersDb, partnersDb } from "@/lib/server/content";
-import { discordConfig } from "@/lib/server/discord/config";
 
 /** Espace de la membre connectée : fiche, lien de vérification, transactions (adhésion, événements, boutique) et avantages. */
 export async function GET(req: Request) {
@@ -18,15 +17,6 @@ export async function GET(req: Request) {
   const member = toPublic(stored);
   const today = new Date().toISOString().slice(0, 10);
   const [txs, ms, benefits, offers, partners, invs] = await Promise.all([getTransactions(), membershipsOf(member.id), benefitsDb.all(), offersDb.all(), partnersDb.all(), invoices.find((i) => i.memberNumber === member.memberNumber)]);
-  // Le compte Discord n'est jamais un simple lien : connecté ou non, actif ou non, jamais une adresse à partager.
-  const discordActive = (await membershipState(member.id)) === "active";
-  const c = discordConfig();
-  const discord = {
-    connected: Boolean(stored.discord),
-    username: stored.discord?.username,
-    active: discordActive && stored.discord?.status === "ACTIVE",
-    appUrl: discordActive && stored.discord?.status === "ACTIVE" && c.guildId ? `https://discord.com/channels/${c.guildId}` : undefined,
-  };
   const live = (v?: string, e?: string) => (!v || v <= today) && (!e || e >= today);
   // Mes billets : un par inscription ; l'adresse et l'itinéraire ne sont donnés qu'aux billets valides.
   const [regs, evs] = await Promise.all([listRegistrationsByMember(member.memberNumber), getAllEventsAdmin()]);
@@ -68,7 +58,6 @@ export async function GET(req: Request) {
   );
   return json({
     member: { ...member, authorizations: member.authorizations.map((f) => ({ id: f.id, name: f.name })) },
-    discord,
     tickets: tickets.filter((t): t is NonNullable<typeof t> => t !== null).sort((a, b) => (a.past === b.past ? (a.past ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)) : a.past ? 1 : -1)),
     verifyUrl: `${siteUrl(req)}/verification/${member.token}`,
     orders: (await listOrdersByMember(member.memberNumber)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((o) => ({ id: o.id, number: o.orderNumber ?? o.id.slice(0, 8).toUpperCase(), at: o.createdAt, status: o.status, totalCents: o.totalCents, discountCents: o.discountCents ?? 0, promoCode: o.promoCode, shippingCents: o.shippingCents, lines: o.lines.map((l) => ({ name: l.name, size: l.size, qty: l.qty, unitCents: l.unitCents })), membership: o.membership ? { planName: o.membership.planName, amountCents: o.membership.amountCents } : undefined, invoiceId: invs.find((i) => i.txId === `order:${o.id}`)?.id, tracking: o.tracking, fulfilment: o.fulfilment, resumeToken: o.status === "awaiting_payment" || o.status === "failed" ? o.token : undefined })),

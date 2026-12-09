@@ -174,6 +174,13 @@ export interface EmailTemplate extends Row {
   subject: string;
   body: string;
 }
+/** Espace privé : le lien d'accès, privé et temporaire, est envoyé à part par l'équipe. */
+const PRIVATE_SPACE_BLOCK = [
+  "## 💬 Ton espace privé",
+  "Pour échanger avec les autres Dames, suivre les informations réservées aux membres et faire vivre la communauté au quotidien, nous avons créé notre **espace privé**.",
+  "Tu vas recevoir **un e-mail à part** avec un **lien privé et temporaire** pour rejoindre notre serveur **Discord** privé. Ce lien t’est réservé : merci de ne pas le partager.",
+];
+
 export const DEFAULT_TEMPLATES: Array<Omit<EmailTemplate, "createdAt" | "updatedAt">> = [
   { id: "welcome", key: "welcome", name: "Compte créé (avant validation de l'adhésion)", subject: "Ton compte Les Dames du Parc est créé", body: "Bonjour **{{prenom}}**,\n\nTon compte est créé : ton numéro de membre est **{{numero}}**.\n\nTa carte membre et ton attestation seront **validées dès que ton adhésion {{saison}} sera réglée**. Tu peux finaliser ton paiement à tout moment depuis ton espace membre." },
   {
@@ -190,10 +197,7 @@ export const DEFAULT_TEMPLATES: Array<Omit<EmailTemplate, "createdAt" | "updated
       "• **Un espace d’échange privilégié** entre adhérentes\n• **Des événements et rendez-vous réservés** aux membres tout au long de la saison\n• **Des goodies réservés** aux adhérentes",
       "## 📅 Ton adhésion",
       "Ton adhésion est valable pour **toute la saison {{saison_courte}}**, jusqu’au **{{fin}}**.",
-      "{{#discord}}## 💬 Ton espace privé",
-      "Pour échanger avec les autres Dames, suivre les informations réservées aux membres et faire vivre la communauté au quotidien, nous avons créé notre **espace privé**.",
-      "[👉 Rejoindre l’espace privé]({{discord}})",
-      "N’hésite pas à nous y rejoindre **dès maintenant** !{{/discord}}",
+      ...PRIVATE_SPACE_BLOCK,
       "Cette saison ne fait que commencer, et nous avons hâte de la vivre **avec toi**.",
       "**Bienvenue dans l’aventure Les Dames du Parc.**",
       "**Unies par la même passion.** 🔴🔵",
@@ -234,6 +238,11 @@ export async function ensureTemplates() {
   if (old && old.body.startsWith("Bonjour {{prenom}},\n\nBienvenue chez Les Dames du Parc. Ton adhésion")) {
     const next = DEFAULT_TEMPLATES.find((t) => t.key === "welcome")!;
     await templates.update(old.id, { name: next.name, subject: next.subject, body: next.body });
+  }
+  // L'ancien bloc « espace privé » (bouton de connexion depuis le profil) est remplacé par l'annonce d'un lien envoyé à part.
+  const welcome = all.find((t) => t.key === "membership_welcome");
+  if (welcome && /\{\{#discord\}\}/.test(welcome.body)) {
+    await templates.update(welcome.id, { body: welcome.body.replace(/\{\{#discord\}\}[\s\S]*?\{\{\/discord\}\}/, PRIVATE_SPACE_BLOCK.join("\n\n")) });
   }
 }
 

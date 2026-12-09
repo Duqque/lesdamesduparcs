@@ -74,36 +74,20 @@ export const getOrder = (id: string) => readOrders().then((all) => all.find((o) 
 
 /* ---------- Membres (comptes, cartes, autorisations parentales) ---------- */
 
-export interface DiscordLink {
-  userId: string;
-  username: string;
-  connectedAt: string;
-  lastVerifiedAt: string;
-  status: "ACTIVE" | "INACTIVE" | "ERROR";
-  lastError?: string;
-}
-
 export type StoredMember = MemberPublic & {
   passwordHash: string;
   reset?: { hash: string; exp: number };
-  /** Compte Discord associé (OAuth2) : voir src/lib/server/discord/. */
-  discord?: DiscordLink;
-  /** Jeton d'état OAuth Discord en attente (courte durée, usage unique). */
-  discordState?: { hash: string; exp: number };
   /** Compte créé par l'équipe (saisie ou import) dont la titulaire n'a pas encore choisi son mot de passe ; sentAt : dernier e-mail de première connexion. */
   firstLogin?: { sentAt?: string };
 };
 
 const readMembers = () => membersStore.read();
 
-export const toPublic = ({ passwordHash: _p, reset: _r, discord: _d, discordState: _ds, firstLogin: _f, ...m }: StoredMember): MemberPublic => {
-  void _f;
-  void _p;
-  void _r;
-  void _d;
-  void _ds;
-  return m;
-};
+/** Champs internes jamais exposés, y compris ceux laissés en base par l'ancienne connexion Discord (retirée). */
+const PRIVATE_KEYS = ["passwordHash", "reset", "firstLogin", "discord", "discordState"];
+
+export const toPublic = (stored: StoredMember): MemberPublic =>
+  Object.fromEntries(Object.entries(stored).filter(([k]) => !PRIVATE_KEYS.includes(k))) as MemberPublic;
 
 export const normalizeEmail = (e: string) => e.trim().toLowerCase();
 
@@ -146,7 +130,7 @@ export const listAllRegistrations = () => readAll();
 export const listOrders = () => readOrders();
 export const listStoredMembers = () => readMembers();
 
-/** Sans `locked()` : réservée à un appelant qui détient déjà le verrou (ex. discord/store.ts::linkDiscordAccount). */
+/** Sans `locked()` : réservée à un appelant qui détient déjà le verrou . */
 export const updateMemberUnlocked = async (id: string, patch: Partial<StoredMember>) => {
   const cur = await membersStore.get(id);
   if (!cur) return null;

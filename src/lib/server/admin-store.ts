@@ -83,7 +83,7 @@ export interface AssociationInfo {
 
 export const DEFAULT_AUTOMATIONS = {
   welcome: true,
-  /** E-mail de bienvenue envoyé à la nouvelle adhérente une fois son adhésion validée (avec l'invitation à connecter Discord) */
+  /** E-mail de bienvenue envoyé à la nouvelle adhérente une fois son adhésion validée */
   membershipWelcome: true,
   paymentConfirmation: true,
   paymentFailedReminder: true,

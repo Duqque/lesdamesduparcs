@@ -112,7 +112,7 @@ export function collection<T extends Row>(name: string, seed?: () => Array<Omit<
 
   /**
    * Variantes « Unlocked » : mêmes opérations, mais sans acquérir `locked()` — réservées à un appelant qui détient
-   * déjà le verrou (ex. src/lib/server/discord/store.ts::linkDiscordAccount). Les utiliser hors d'un `locked()` déjà
+   * déjà le verrou. Les utiliser hors d'un `locked()` déjà
    * actif retire la protection contre les accès concurrents ; les méthodes publiques ci-dessous restent le seul
    * point d'entrée normal.
    */
