@@ -50,7 +50,7 @@ export function WalletButton() {
       )}
       {phase === "soon" && (
         <p role="status" className="max-w-xs font-body text-[12.5px] leading-relaxed text-mist">
-          Le fichier Wallet (.pkpass) sera disponible à la mise en service : il nécessite un certificat Apple Developer.
+          Une fois votre adhésion validée, ajoutez votre carte à Apple Wallet depuis votre espace membre.
         </p>
       )}
     </div>

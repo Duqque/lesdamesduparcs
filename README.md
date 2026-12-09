@@ -87,8 +87,12 @@ La souris ajoute une inclinaison discrète (±4° / ±3°) ; `prefers-reduced-mo
 Les logos (`public/logos/card-logo-*.webp`) sont découpés des rendus de référence (`scripts/extract-card-assets.py`).
 Le contenu (avantages, agenda, newsletters, prix) est dans `src/data/membership.ts` — **exemples illustratifs à remplacer**.
 
-**Apple Wallet :** le bouton simule la génération ; le vrai fichier `.pkpass` demande un certificat Apple Developer et une
-route serveur de signature, non implémentés.
+**Apple Wallet :** sur cette page de présentation, le bouton reste une démonstration. Les vrais fichiers `.pkpass` se
+téléchargent depuis l'espace membre : carte membre (`/api/members/me/wallet`, QR code de vérification) et billets
+(`/api/events/[slug]/ticket/wallet`, code-barres Code 128 lu par l'application de contrôle). La signature est faite côté
+serveur (`src/lib/server/wallet/`) avec le certificat « Pass Type ID » : voir les variables `APPLE_WALLET_*` de `.env.example`.
+Sans certificat, les boutons sont masqués. Un passe déjà ajouté ne se met pas à jour tout seul : un billet annulé ou réémis
+doit être téléchargé de nouveau.
 
 ## Page « Le groupe » (`/groupe`)
 

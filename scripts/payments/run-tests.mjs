@@ -38,6 +38,17 @@ async function call(method, path, { json, form, c, headers = {}, origin = B } = 
   const data = ct.includes("json") ? await res.json().catch(() => null) : null;
   return { status: res.status, data, res, loc: res.headers.get("location") };
 }
+/** Fichier Apple Wallet : archive zip « stockée », donc pass.json lisible tel quel dans les octets. */
+async function pkpass(path, c) {
+  const r = await call("GET", path, { c });
+  const buf = Buffer.from(await r.res.arrayBuffer());
+  const names = ["pass.json", "manifest.json", "signature", "icon.png", "logo.png"];
+  const s = buf.toString("latin1");
+  const start = s.indexOf('{"formatVersion"');
+  let pass = null;
+  if (start >= 0) { let depth = 0, i = start; for (; i < s.length; i++) { if (s[i] === "{") depth++; else if (s[i] === "}" && --depth === 0) break; } pass = JSON.parse(Buffer.from(s.slice(start, i + 1), "latin1").toString("utf8")); }
+  return { status: r.status, type: r.res.headers.get("content-type"), zip: buf.subarray(0, 2).toString() === "PK", files: names.every((n) => s.includes(n)), pass };
+}
 const webhookRaw = (qs, raw, extra = {}) => fetch(`${B}/api/webhooks/helloasso${qs}`, { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": `10.9.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`, ...extra }, body: raw });
 const sign = (raw) => crypto.createHmac("sha256", SIGKEY).update(raw).digest("hex");
 async function webhook(kind, ref, extra = {}) {
@@ -209,6 +220,12 @@ await ha(`/__pay/${payA.checkoutId}`);
 const wA = await webhook("membership", payA.id);
 ok("Webhook adhésion : traitée", wA.data?.result === "paid", JSON.stringify(wA.data));
 ok("Membre ACTIVE", (await call("GET", "/api/auth/session", { c: cA })).data.membership === "active");
+{
+  const card = await pkpass("/api/members/me/wallet", cA);
+  ok("Apple Wallet : carte membre signée (.pkpass, QR code de vérification, identifiants lus dans le certificat)", card.status === 200 && card.type === "application/vnd.apple.pkpass" && card.zip && card.files && card.pass?.passTypeIdentifier === "pass.fr.test.ddp" && card.pass.teamIdentifier === "TESTTEAM01" && card.pass.barcodes[0].format === "PKBarcodeFormatQR" && card.pass.barcodes[0].message.endsWith(`/verification/${memA.token}`), JSON.stringify(card.pass));
+  ok("Apple Wallet : carte refusée sans connexion (401)", (await call("GET", "/api/members/me/wallet")).status === 401);
+  ok("Espace membre : Apple Wallet signalé comme disponible", (await call("GET", "/api/members/me", { c: cA })).data.wallet === true);
+}
 ok("Un seul paiement HelloAsso pour l'adhésion", read("helloasso_payments").filter((p) => p.ref === payA.id).length === 1);
 ok("E-mail d'adhésion mis en file (MEMBERSHIP_CONFIRMATION avec numéro d'adhérente)", read("email_jobs").some((j) => j.type === "MEMBERSHIP_CONFIRMATION" && j.memberNumber === memA.memberNumber && j.payload.memberNumber === memA.memberNumber));
 await sleep(1200);
@@ -324,6 +341,10 @@ const wb = await webhook("registration", reg.id);
 ok("Paiement HelloAsso : inscription payée", wb.status === 200 && read("registrations").find((x) => x.id === reg.id).status === "paid", JSON.stringify(wb.data));
 const paidReg = read("registrations").find((x) => x.id === reg.id);
 ok("Billet émis au paiement : code unique à 12 chiffres", /^[1-9]\d{11}$/.test(paidReg.ticketCode ?? ""), paidReg.ticketCode);
+{
+  const t = await pkpass(`/api/events/${BARCA}/ticket/wallet`, cA);
+  ok("Apple Wallet : billet signé avec le code-barres Code 128 du billet", t.status === 200 && t.zip && t.files && t.pass?.barcodes[0].format === "PKBarcodeFormatCode128" && t.pass.barcodes[0].message === paidReg.ticketCode && Boolean(t.pass.eventTicket), JSON.stringify(t.pass));
+}
 ok("E-mail de confirmation en file avec le billet", read("email_jobs").some((j) => j.type === "EVENT_CONFIRMATION" && j.payload.registrationId === reg.id && j.payload.ticketCode === paidReg.ticketCode));
 await sleep(2500);
 ok("E-mail « Votre billet » envoyé avec le billet PDF en pièce jointe", (await rs("/__mails")).some((m) => /Votre billet/.test(m.subject) && m.attachments.some((f) => f.startsWith("billet-") && f.includes(paidReg.ticketCode))));

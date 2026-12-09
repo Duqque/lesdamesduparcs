@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { CheckCircle2, Download, FileText, LogOut, QrCode as QrIcon } from "lucide-react";
+import { CheckCircle2, Download, FileText, LogOut, Plus, QrCode as QrIcon } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { MemberCard } from "@/components/member/MemberCard";
 import { useMemberData, type MemberSpace as MemberSpaceData } from "@/components/member/useMemberData";
@@ -11,6 +11,7 @@ import { formatEuros } from "@/lib/money";
 import { guardianRelations, isMinor } from "@/lib/members";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { AddToWallet } from "@/components/member/AddToWallet";
 import { PhotoCropField } from "@/components/member/PhotoCropField";
 import { code128Svg } from "@/lib/code128";
 
@@ -117,7 +118,7 @@ const TICKET_STATUS: Record<string, string> = { paid: "Billet valide", confirmed
 const dateTimeFr = (iso: string) => new Date(iso).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
 
 /** Mes billets : billet PDF, code, adresse et itinéraire, reçu de paiement, annulation et redemande d'un billet annulé déjà payé. */
-function TicketsSection({ tickets, refresh }: { tickets: MemberSpaceData["tickets"]; refresh: () => void }) {
+function TicketsSection({ tickets, refresh, wallet }: { tickets: MemberSpaceData["tickets"]; refresh: () => void; wallet?: boolean }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [ask, setAsk] = useState<MemberSpaceData["tickets"][number] | null>(null);
   const [msg, setMsg] = useState<{ id: string; ok: boolean; text: string } | null>(null);
@@ -183,6 +184,7 @@ function TicketsSection({ tickets, refresh }: { tickets: MemberSpaceData["ticket
 
               <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-white/10 px-5 py-3">
                 {t.valid && <a href={`/api/events/${t.eventId}/ticket`} className={link}><Download aria-hidden className="size-4" strokeWidth={1.7} /> Télécharger mon billet (PDF)</a>}
+                {t.valid && wallet && !t.past && <a href={`/api/events/${t.eventId}/ticket/wallet`} className={link}><Plus aria-hidden className="size-4" strokeWidth={1.7} /> Ajouter à Apple Wallet</a>}
                 {t.invoiceId && <a href={`/api/factures/${t.invoiceId}`} target="_blank" rel="noreferrer" className={link}><FileText aria-hidden className="size-4" strokeWidth={1.7} /> Reçu de paiement (PDF)</a>}
                 {t.status === "awaiting_payment" && !t.past && <Link href={`/evenements/${t.eventId}#inscription`} className={link}>Finaliser le paiement</Link>}
                 {t.canReactivate && (
@@ -333,12 +335,17 @@ function MemberSpace({ welcome, adhesion }: { welcome: boolean; adhesion?: strin
         <p className="mx-auto mt-8 max-w-md text-center text-mist t-small">
           Le QR code de votre carte ouvre la preuve d&rsquo;adhésion, que les administrateurs peuvent vérifier à tout moment.
         </p>
+        {data.wallet && validated && (
+          <div className="mt-6 flex justify-center">
+            <AddToWallet href="/api/members/me/wallet" />
+          </div>
+        )}
       </section>
 
       <AdhesionSection season={member.season} endsAt={membership?.endsAt ?? member.validUntil} flash={adhesion} />
       </>)}
 
-      <TicketsSection tickets={data.tickets ?? []} refresh={refresh} />
+      <TicketsSection tickets={data.tickets ?? []} refresh={refresh} wallet={data.wallet} />
 
       {!client && <PrivateSpaceSection membershipActive={validated} />}
 

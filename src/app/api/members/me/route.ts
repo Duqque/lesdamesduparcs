@@ -6,6 +6,7 @@ import { eventStartMs, mapsUrl, reactivationState, ticketValid } from "@/lib/ser
 import { getTransactions, membershipsOf, syncMemberships } from "@/lib/server/business";
 import { invoices } from "@/lib/server/invoice";
 import { benefitsDb, offersDb, partnersDb } from "@/lib/server/content";
+import { walletConfigured } from "@/lib/server/wallet/pkpass";
 
 /** Espace de la membre connectée : fiche, lien de vérification, transactions (adhésion, événements, boutique) et avantages. */
 export async function GET(req: Request) {
@@ -60,6 +61,7 @@ export async function GET(req: Request) {
     member: { ...member, authorizations: member.authorizations.map((f) => ({ id: f.id, name: f.name })) },
     tickets: tickets.filter((t): t is NonNullable<typeof t> => t !== null).sort((a, b) => (a.past === b.past ? (a.past ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)) : a.past ? 1 : -1)),
     verifyUrl: `${siteUrl(req)}/verification/${member.token}`,
+    wallet: walletConfigured(),
     orders: (await listOrdersByMember(member.memberNumber)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((o) => ({ id: o.id, number: o.orderNumber ?? o.id.slice(0, 8).toUpperCase(), at: o.createdAt, status: o.status, totalCents: o.totalCents, discountCents: o.discountCents ?? 0, promoCode: o.promoCode, shippingCents: o.shippingCents, lines: o.lines.map((l) => ({ name: l.name, size: l.size, qty: l.qty, unitCents: l.unitCents })), membership: o.membership ? { planName: o.membership.planName, amountCents: o.membership.amountCents } : undefined, invoiceId: invs.find((i) => i.txId === `order:${o.id}`)?.id, tracking: o.tracking, fulfilment: o.fulfilment, resumeToken: o.status === "awaiting_payment" || o.status === "failed" ? o.token : undefined })),
     membership: ms[0] ? { planName: ms[0].planName, season: ms[0].season, startsAt: ms[0].startsAt, endsAt: ms[0].endsAt, status: ms[0].status } : null,
     transactions: txs.filter((t) => t.memberNumber === member.memberNumber).map((t) => ({ id: t.id, at: t.at, type: t.type, label: t.label, amountCents: t.amountCents, status: t.status, method: t.method, invoiceId: invs.find((i) => i.txId === t.id)?.id })),
