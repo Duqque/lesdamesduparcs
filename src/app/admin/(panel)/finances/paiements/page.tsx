@@ -76,6 +76,7 @@ export default async function HelloAssoPaymentsPage({ searchParams }: { searchPa
       <PageHeader
         title="Paiements HelloAsso"
         subtitle="Paiements encaissés, notifications reçues de HelloAsso et e-mails de confirmation : de quoi diagnostiquer un paiement non reçu ou renvoyer un e-mail."
+        // eslint-disable-next-line @next/next/no-html-link-for-pages -- téléchargement de fichier : lien direct, pas une navigation
         actions={ctx.can("finance.export") && <a href="/admin/export/paiements?format=csv" className={btn.outline}><Download aria-hidden className="size-4" /> CSV / Excel</a>}
       />
       <Flash ok={first(sp.ok)} error={first(sp.erreur)} />

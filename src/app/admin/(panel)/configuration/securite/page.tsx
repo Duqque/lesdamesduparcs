@@ -1,4 +1,5 @@
 import { Badge, PageHeader, Panel, TableWrap, Td, Th, type Tone } from "@/components/admin/ui";
+import { nowMs } from "@/lib/now";
 import { requireAdmin } from "@/lib/server/admin-auth";
 import { admins, loginEvents, settings } from "@/lib/server/admin-store";
 import { paymentConfigured } from "@/lib/server/helloasso";
@@ -22,7 +23,7 @@ export default async function SecurityStatusPage() {
     db ? sqlStats().catch(() => null) : Promise.resolve(null),
     admins.all(),
     settings.get(),
-    loginEvents.find((e) => !e.success && Date.now() - new Date(e.createdAt).getTime() < 86_400_000),
+    loginEvents.find((e) => !e.success && nowMs() - new Date(e.createdAt).getTime() < 86_400_000),
   ]);
   const prod = process.env.NODE_ENV === "production";
   const https = (process.env.NEXT_PUBLIC_SITE_URL ?? "").startsWith("https://");

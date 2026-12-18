@@ -43,15 +43,16 @@ export function PhoneInput({ id, value, defaultValue, onChange, name, invalid, d
   const wrap = useRef<HTMLDivElement>(null);
   const listId = useId();
 
-  useEffect(() => {
-    if (value === undefined) return;
+  const [seenValue, setSeenValue] = useState(value);
+  if (value !== seenValue) {
+    setSeenValue(value);
     if (value === "" && format(country, national) !== "") setNational("");
     else if (value && value !== format(country, national)) {
       const p = parse(value);
       setCountry(p.country);
       setNational(p.national);
     }
-  }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+  }
 
   useEffect(() => {
     if (!open) return;

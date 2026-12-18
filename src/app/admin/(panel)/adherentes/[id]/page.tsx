@@ -7,6 +7,7 @@ import { PAY_TONE, STATUS_LABEL, STATUS_TONE } from "@/components/admin/status";
 import { Badge, Field, Flash, Kpi, PageHeader, Panel, TableWrap, Td, Th, area, btn, inp, lbl } from "@/components/admin/ui";
 import { eur, fmtDate, fmtDateLong } from "@/lib/admin/format";
 import { first, type SP } from "@/lib/admin/params";
+import { nowMs } from "@/lib/now";
 import { guardianRelations } from "@/lib/members";
 import { requireAdmin } from "@/lib/server/admin-auth";
 import { loadMemberRows } from "@/lib/server/admin-data";
@@ -304,7 +305,7 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
               <form action={suspendMemberAction.bind(null, id)} className="grid content-start gap-3">
                 <h3 className="font-body text-[14px] font-semibold text-white">Suspension provisoire</h3>
                 <p className="font-body text-[12.5px] leading-[1.6] text-mist">La carte devient invalide et l&rsquo;accès aux événements est fermé jusqu&rsquo;à la date choisie, puis l&rsquo;adhésion repart automatiquement. La personne reçoit un e-mail avec la date et le motif.</p>
-                <Field label="Date de déblocage"><input type="date" name="until" required min={new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)} defaultValue={m.suspendedUntil} className={inp} /></Field>
+                <Field label="Date de déblocage"><input type="date" name="until" required min={new Date(nowMs() + 86_400_000).toISOString().slice(0, 10)} defaultValue={m.suspendedUntil} className={inp} /></Field>
                 <Field label="Motif (communiqué à la personne)"><textarea name="reason" rows={3} defaultValue={m.statusReason} className={area} /></Field>
                 <div><SubmitButton variant="outline" confirm="Suspendre cette adhésion jusqu'à la date choisie ? La personne en sera informée par e-mail.">{m.status === "suspended" ? "Modifier la suspension" : "Suspendre jusqu'à cette date"}</SubmitButton></div>
               </form>

@@ -13,6 +13,8 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
             {error.digest && <p style={{ opacity: 0.5, fontSize: 12 }}>Référence : {error.digest}</p>}
             <p style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
               <button type="button" onClick={() => window.history.back()} style={{ padding: "14px 24px", borderRadius: 10, border: "1px solid rgba(255,255,255,.3)", background: "transparent", color: "#fff", fontSize: 15 }}>Retour</button>
+              {/* Remplace toute la page quand l'application a planté : le routeur n'est plus disponible, un lien classique est voulu. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
               <a href="/" style={{ padding: "14px 24px", borderRadius: 10, background: "#d90f2c", color: "#fff", textDecoration: "none", fontSize: 15 }}>Page d’accueil</a>
             </p>
           </div>

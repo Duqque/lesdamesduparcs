@@ -1,4 +1,5 @@
 import { SubmitButton } from "@/components/admin/SubmitButton";
+import Link from "next/link";
 import { Badge, Empty, Field, Flash, PageHeader, Panel, TableWrap, Td, Th, inp } from "@/components/admin/ui";
 import { fmtDate } from "@/lib/admin/format";
 import { first, type SP } from "@/lib/admin/params";
@@ -132,7 +133,7 @@ export default async function MatchesAdminPage({ searchParams }: { searchParams:
           <label className="flex items-center gap-2 font-body text-[13.5px] text-white/85"><input type="checkbox" name="hidden" defaultChecked={editing?.hidden} className="size-4 accent-[#d90f2c]" /> Masquer ce match sur le site</label>
           <div className="flex items-center gap-3">
             <SubmitButton>{editing ? "Enregistrer le match" : "Créer le match"}</SubmitButton>
-            {editing && <a href="/admin/evenements/matchs" className="font-body text-[13.5px] text-mist underline underline-offset-4 hover:text-white">Annuler la modification</a>}
+            {editing && <Link href="/admin/evenements/matchs" className="font-body text-[13.5px] text-mist underline underline-offset-4 hover:text-white">Annuler la modification</Link>}
           </div>
         </form>
       </Panel>

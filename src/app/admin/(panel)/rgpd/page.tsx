@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { nowMs } from "@/lib/now";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { Badge, Empty, Field, Flash, Kpi, PageHeader, Panel, TableWrap, Td, Th, inp } from "@/components/admin/ui";
 import { fmtDate } from "@/lib/admin/format";
@@ -18,7 +19,7 @@ export default async function PrivacyAdminPage({ searchParams }: { searchParams:
   const [requests, inactive, person] = await Promise.all([privacyRequests.all(), inactiveMembers(months), q ? findPerson(q) : Promise.resolve(null)]);
   const sorted = [...requests].sort((a, b) => (a.status === "done" || a.status === "refused" ? 1 : 0) - (b.status === "done" || b.status === "refused" ? 1 : 0) || a.dueAt.localeCompare(b.dueAt));
   const open = requests.filter((r) => r.status === "received" || r.status === "in_progress");
-  const late = open.filter((r) => new Date(r.dueAt).getTime() < Date.now());
+  const late = open.filter((r) => new Date(r.dueAt).getTime() < nowMs());
   const tone = (s: keyof typeof PRIVACY_STATUS_LABEL) => (s === "done" ? "green" : s === "refused" ? "red" : s === "in_progress" ? "blue" : "orange");
   return (
     <>
@@ -40,7 +41,7 @@ export default async function PrivacyAdminPage({ searchParams }: { searchParams:
             <thead><tr><Th>Reçue</Th><Th>Personne</Th><Th>Demande</Th><Th>Échéance</Th><Th>Statut</Th><Th>Actions</Th></tr></thead>
             <tbody>
               {sorted.map((r) => {
-                const overdue = (r.status === "received" || r.status === "in_progress") && new Date(r.dueAt).getTime() < Date.now();
+                const overdue = (r.status === "received" || r.status === "in_progress") && new Date(r.dueAt).getTime() < nowMs();
                 return (
                   <tr key={r.id} className="align-top">
                     <Td className="tabular-nums">{fmtDate(r.createdAt)}</Td>

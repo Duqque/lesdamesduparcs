@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { CountrySelect } from "./CountrySelect";
 import { cn } from "@/lib/cn";
 
@@ -32,12 +32,10 @@ const STYLES = {
 /** Suggestions de communes (code postal ou nom) tant que le pays est la France. */
 function useCommunes(query: string, active: boolean) {
   const [items, setItems] = useState<Suggestion[]>([]);
+  const enabled = active && query.trim().length >= 2;
   useEffect(() => {
     const q = query.trim();
-    if (!active || q.length < 2) {
-      setItems([]);
-      return;
-    }
+    if (!active || q.length < 2) return;
     const ctl = new AbortController();
     const t = setTimeout(() => {
       fetch(`/api/geo/communes?q=${encodeURIComponent(q)}`, { signal: ctl.signal })
@@ -50,7 +48,7 @@ function useCommunes(query: string, active: boolean) {
       ctl.abort();
     };
   }, [query, active]);
-  return items;
+  return enabled ? items : [];
 }
 
 function Suggest({ id, items, active, onPick }: { id: string; items: Suggestion[]; active: number; onPick: (s: Suggestion) => void }) {
@@ -88,7 +86,7 @@ export function LocalityFields({ ids, value, onChange, errors = {}, variant = "p
   const [cursor, setCursor] = useState(-1);
   const postalItems = useCommunes(/^\d{2,5}$/.test(value.postalCode) ? value.postalCode : "", france);
   const cityItems = useCommunes(value.city, france);
-  const skipCity = useRef("");
+  const [skipCity, setSkipCity] = useState("");
 
   // Code postal complet et sans ambiguïté : la ville est complétée toute seule.
   useEffect(() => {
@@ -98,12 +96,12 @@ export function LocalityFields({ ids, value, onChange, errors = {}, variant = "p
   }, [postalItems]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = (s: Suggestion) => {
-    skipCity.current = s.city;
+    setSkipCity(s.city);
     onChange({ postalCode: s.postalCode, city: s.city });
     setFocus(null);
     setCursor(-1);
   };
-  const items = focus === "postal" ? postalItems : focus === "city" && skipCity.current !== value.city ? cityItems : [];
+  const items = focus === "postal" ? postalItems : focus === "city" && skipCity !== value.city ? cityItems : [];
   const onKey = (e: React.KeyboardEvent) => {
     if (!items.length) return;
     if (e.key === "ArrowDown") { e.preventDefault(); setCursor((c) => (c + 1) % items.length); }
@@ -160,11 +158,11 @@ export function LocalityFields({ ids, value, onChange, errors = {}, variant = "p
           autoComplete="address-level2"
           value={value.city}
           aria-invalid={Boolean(errors.city) || undefined}
-          onChange={(e) => { setCursor(-1); skipCity.current = ""; onChange({ city: e.target.value }); }}
+          onChange={(e) => { setCursor(-1); setSkipCity(""); onChange({ city: e.target.value }); }}
           className={st.input}
           {...combo("city")}
         />
-        {france && focus === "city" && skipCity.current !== value.city && <Suggest id={`${uid}-city`} items={cityItems} active={cursor} onPick={pick} />}
+        {france && focus === "city" && skipCity !== value.city && <Suggest id={`${uid}-city`} items={cityItems} active={cursor} onPick={pick} />}
         {errors.city && <p role="alert" className={st.error}>{errors.city}</p>}
       </div>
     </>

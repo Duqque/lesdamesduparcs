@@ -1,4 +1,5 @@
 import { SubmitButton } from "@/components/admin/SubmitButton";
+import Link from "next/link";
 import { Badge, Empty, Field, Flash, PageHeader, Panel, TableWrap, Td, Th, inp } from "@/components/admin/ui";
 import { eur, fmtDateLong } from "@/lib/admin/format";
 import { first, type SP } from "@/lib/admin/params";
@@ -58,7 +59,7 @@ export default async function ShopCodesPage({ searchParams }: { searchParams: Pr
           <label className="flex items-end gap-2 pb-2.5 font-body text-[13.5px] text-white/85"><input type="checkbox" name="active" defaultChecked={editing ? editing.active : true} className="size-4 accent-[#d90f2c]" /> Code actif</label>
           <div className="flex items-end gap-3 sm:col-span-2 lg:col-span-3">
             <SubmitButton>{editing ? "Enregistrer" : "Créer le code"}</SubmitButton>
-            {editing && <a href="/admin/boutique/codes" className="font-body text-[13.5px] text-mist underline underline-offset-4 hover:text-white">Annuler la modification</a>}
+            {editing && <Link href="/admin/boutique/codes" className="font-body text-[13.5px] text-mist underline underline-offset-4 hover:text-white">Annuler la modification</Link>}
           </div>
         </form>
       </Panel>

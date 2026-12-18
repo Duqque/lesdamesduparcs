@@ -223,9 +223,10 @@ export function BirthDateInput({ id, value, onChange, invalid, describedBy, name
   const opener = useRef<HTMLButtonElement>(null);
 
   // Resynchronise si la valeur est modifiée de l'extérieur (réinitialisation du formulaire).
-  useEffect(() => {
-    if (value === undefined) return;
-    if (value !== iso) {
+  const [seenValue, setSeenValue] = useState(value);
+  if (value !== seenValue) {
+    setSeenValue(value);
+    if (value !== undefined && value !== iso) {
       if (parseIso(value)) {
         setIso(value);
         setText(isoToText(value));
@@ -234,8 +235,7 @@ export function BirthDateInput({ id, value, onChange, invalid, describedBy, name
         setText("");
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  }
 
   function commit(nextText: string) {
     const nextIso = textToIso(nextText);
