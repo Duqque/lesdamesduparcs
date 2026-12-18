@@ -88,20 +88,6 @@ export const news: NewsItem[] = [
     ],
     href: "/actualites/playlist-des-chants",
   },
-  {
-    id: "carte-membre-wallet",
-    title: "La carte membre arrive dans votre poche",
-    category: "Adhésion",
-    date: "2026-08-10",
-    image: "/images/sieges-rouges-bleus.webp",
-    imageAlt: "Sièges rouges et bleus floqués Paris Saint-Germain",
-    excerpt: "Une carte à conserver, aussi belle en objet qu'en version numérique : découvrez ce qu'elle ouvre et comment la rejoindre.",
-    content: [
-      "La carte membre des Dames du Parc donne accès aux événements, aux avantages partenaires et à la vie de l'association.",
-      "Bientôt disponible en version numérique, elle se glissera dans votre téléphone, prête à être présentée aux portes de nos rendez-vous.",
-    ],
-    href: "/actualites/carte-membre-wallet",
-  },
 ];
 
 export const getNews = (id: string) => news.find((n) => n.id === id);

@@ -80,15 +80,12 @@ la taille de la carte. L'orbite des avantages est dimensionnée pour ne jamais c
 de la largeur (une carte à 30 % serait illisible) et les scènes se recomposent au-dessus / au-dessous.
 
 `pose.ts` définit les rotations par étape ; `Scenes.tsx` contient les 9 scènes : carte, identité imprimée, retournement, avantages
-en orbite, agenda, newsletter au verso, carte virtuelle avec QR code et bouton Apple Wallet, foule de cartes, prix (12 € / saison).
+en orbite, agenda, newsletter au verso, carte virtuelle avec QR code, foule de cartes, prix (12 € / saison).
 La souris ajoute une inclinaison discrète (±4° / ±3°) ; `prefers-reduced-motion` coupe la dérive, la souris et l'entrée.
 
 `CardObject.tsx` est la carte en CSS 3D (recto/verso, épaisseur en calques, `translateZ` par élément, reflets, grain).
 Les logos (`public/logos/card-logo-*.webp`) sont découpés des rendus de référence (`scripts/extract-card-assets.py`).
 Le contenu (avantages, agenda, newsletters, prix) est dans `src/data/membership.ts` — **exemples illustratifs à remplacer**.
-
-**Apple Wallet :** le bouton simule la génération ; le vrai fichier `.pkpass` demande un certificat Apple Developer et une
-route serveur de signature, non implémentés.
 
 ## Page « Le groupe » (`/groupe`)
 
