@@ -1,7 +1,5 @@
 import { featuredShop } from "@/data/products";
 import { JoinCtaCard } from "@/components/home/JoinCtaCard";
-import { Button } from "@/components/ui/Button";
-import { IdCard } from "lucide-react";
 import { safeUrl } from "@/lib/safe-url";
 import { Fragment, type ReactNode } from "react";
 import Link from "next/link";

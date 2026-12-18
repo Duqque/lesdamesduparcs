@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { generateMemberNumber, validateMember, type MemberInput } from "@/lib/members";
 import { seasonOf } from "@/lib/season";
 import { audit, requireAdmin, requireFresh, type AdminContext as AdminCtx } from "@/lib/server/admin-auth";
-import { addMemberRaw, listStoredMembers, anonymizeMember, deleteMemberHard, getMemberById, takenMemberNumbers, toPublic, updateMember, type StoredMember } from "@/lib/server/store";
+import { addMemberRaw, listStoredMembers, deleteMemberHard, getMemberById, takenMemberNumbers, toPublic, updateMember, type StoredMember } from "@/lib/server/store";
 import { createMembership, currentMembership, defaultPlan, effectiveStatus, memberships, paymentOfMembership, payments, plans, setTxStatus, addManualPayment, type PayMethod, type TxStatus } from "@/lib/server/business";
 import { hashPassword } from "@/lib/server/password";
 import { sendEmail, sendTemplate } from "@/lib/server/email";

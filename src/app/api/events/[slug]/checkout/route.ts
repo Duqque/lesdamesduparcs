@@ -1,6 +1,6 @@
 import { getEvent } from "@/lib/server/events";
 import { getSession } from "@/lib/server/session";
-import { json, siteUrl } from "@/lib/server/http";
+import { json } from "@/lib/server/http";
 import { listRegistrations, updateRegistration } from "@/lib/server/store";
 import { paymentConfigured } from "@/lib/server/helloasso";
 import { startEventPayment } from "@/lib/server/checkout";

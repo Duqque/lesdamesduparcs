@@ -26,7 +26,7 @@ export function ErrorScreen({ page, photo, fetchPhoto = false, digest }: { page:
 
   const back = () => {
     if (window.history.length > 1) window.history.back();
-    else window.location.href = "/";
+    else window.location.href = new URL("/", window.location.origin).href;
   };
 
   return (

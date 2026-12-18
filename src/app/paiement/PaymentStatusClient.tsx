@@ -55,7 +55,7 @@ export function PaymentStatusClient({ mode }: { mode: "retour" | "erreur" | "ann
       stop = true;
       clearTimeout(timer);
     };
-  }, [id, token, mode]);
+  }, [id, token, mode, started.at]);
 
   const retry = useCallback(async () => {
     setBusy(true);

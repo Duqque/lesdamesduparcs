@@ -21,7 +21,7 @@ import { LocalityGroup } from "@/components/forms/LocalityGroup";
 import { PhoneInput } from "@/components/forms/PhoneInput";
 import { PhotoCropField } from "@/components/member/PhotoCropField";
 import { TicketCell } from "@/components/admin/TicketCell";
-import { addManualLineAction, setFounderAction, sendFirstLoginEmailAction, deleteProfileAction, deleteTestProfileAction, sendMemberResetEmailAction, setMemberPhotoAction, setMembershipDatesAction, validateMemberCardAction, addPaymentAction, anonymizeMemberAction, memberInviteLinkAction, memberPaymentAction, renewMemberAction, sendMemberEmailAction, setMemberStatusAction, suspendMemberAction, expelMemberAction, updateMemberAction } from "../actions";
+import { addManualLineAction, setFounderAction, sendFirstLoginEmailAction, deleteProfileAction, deleteTestProfileAction, sendMemberResetEmailAction, setMemberPhotoAction, setMembershipDatesAction, validateMemberCardAction, anonymizeMemberAction, memberInviteLinkAction, memberPaymentAction, renewMemberAction, sendMemberEmailAction, setMemberStatusAction, suspendMemberAction, expelMemberAction, updateMemberAction } from "../actions";
 
 export const metadata = { title: "Fiche adhérente" };
 

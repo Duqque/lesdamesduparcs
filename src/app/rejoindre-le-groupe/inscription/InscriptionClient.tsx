@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, FileText, Paperclip, X } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Check, Field, inputCls } from "@/components/ui/form";

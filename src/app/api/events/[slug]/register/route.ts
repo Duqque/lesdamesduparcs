@@ -1,7 +1,7 @@
 import { formatEuros, validateRegistration, type RegistrationInput, type RegistrationStatus } from "@/lib/registration";
 import { sendTemplate } from "@/lib/server/email";
 import { getEvent } from "@/lib/server/events";
-import { json, siteUrl, throttled, readJson } from "@/lib/server/http";
+import { json, throttled, readJson } from "@/lib/server/http";
 import { eventUnitPrice } from "@/lib/server/pricing";
 import { getSession } from "@/lib/server/session";
 import { checkPromo, consumePromo } from "@/lib/server/shop";
@@ -9,7 +9,6 @@ import { addRegistration, addWaitlistRegistration, listRegistrations, takenPlace
 import { paymentConfigured } from "@/lib/server/helloasso";
 import { startEventPayment } from "@/lib/server/checkout";
 import { formatLongDate } from "@/lib/format";
-import { isPast } from "@/data/events";
 import { salesNotice, salesOpen } from "@/lib/sales";
 import { getMemberByNumber } from "@/lib/server/store";
 import { membershipState } from "@/lib/server/business";
