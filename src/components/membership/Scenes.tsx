@@ -9,7 +9,6 @@ import { agenda, benefits, membership, privateSpace } from "@/data/membership";
 import { formatDay, formatMonthShort } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { useWindow } from "./pose";
-import { WalletButton } from "./WalletButton";
 import { JoinGate } from "@/components/member/JoinGate";
 
 /*
@@ -259,14 +258,8 @@ export function VirtualScene({ p }: SceneProps) {
       <Scene p={p} range={[0.815, 0.845, 0.895, 0.92]} className="zone-left hidden md:block">
         {caption}
       </Scene>
-      <Scene p={p} range={[0.85, 0.875, 0.895, 0.92]} className="zone-right hidden md:block">
-        <WalletButton />
-      </Scene>
       <Scene p={p} range={[0.815, 0.845, 0.895, 0.92]} className="zone-top md:hidden">
         {caption}
-      </Scene>
-      <Scene p={p} range={[0.85, 0.875, 0.895, 0.92]} className="zone-bottom flex justify-center md:hidden">
-        <WalletButton />
       </Scene>
     </>
   );

@@ -4,7 +4,7 @@ import { membership } from "@/data/membership";
 import { JoinClient } from "./JoinClient";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return seoFor("/rejoindre-le-groupe", { title: "Rejoindre le groupe", description: "La carte membre des Dames du Parc : réductions, événements, newsletter, carte virtuelle Apple Wallet. 12 € par saison." });
+  return seoFor("/rejoindre-le-groupe", { title: "Rejoindre le groupe", description: "La carte membre des Dames du Parc : réductions, événements, newsletter, carte virtuelle. 12 € par saison." });
 }
 
 export default function JoinPage() {
