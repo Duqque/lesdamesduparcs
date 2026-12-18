@@ -34,7 +34,6 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
   const pii = ctx.can("members.pii");
   const finance = ctx.can("finance.view");
   const mk = (extra: Record<string, string | number | undefined>) => href("/admin/adherentes", { ...f, ...extra });
-  const exportQs = new URLSearchParams(Object.entries(f).filter(([, v]) => v) as [string, string][]).toString();
   const sort = (k: string) => mk({ tri: f.tri === k ? `-${k}` : k, page: undefined });
 
   return (

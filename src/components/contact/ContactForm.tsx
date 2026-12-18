@@ -49,7 +49,6 @@ export function ContactForm({ compact = false, autoFocus = false, onDone }: { co
 
   const err = (k: string) => state.errors?.[k];
   const inp = (k: string) => cn(field, compact ? "mt-0 h-7 rounded-[8px] px-2.5 text-[12.5px]" : "h-11", err(k) && "border-psg-red-bright/70");
-  const lbl = compact ? "sr-only" : "block text-[12.5px] font-medium text-white/80";
   const wrapCls = compact ? "block" : "block text-[12.5px] font-medium text-white/80";
   const full = !compact ? "sm:col-span-2" : "";
   const ph = (t: string) => (compact ? t : undefined);

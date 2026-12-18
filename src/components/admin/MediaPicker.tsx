@@ -53,7 +53,9 @@ export function MediaPicker({
   const [confirming, setConfirming] = useState<{ list: "kept" | "items"; key: string; name: string } | null>(null);
 
   const itemsRef = useRef(items);
-  itemsRef.current = items;
+  useEffect(() => {
+    itemsRef.current = items;
+  });
   useEffect(() => () => itemsRef.current.forEach((i) => i.url.startsWith("blob:") && URL.revokeObjectURL(i.url)), []);
 
   const accept = only === "video" ? "video/mp4,video/webm" : video ? "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" : "image/jpeg,image/png,image/webp,image/gif";

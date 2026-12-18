@@ -11,7 +11,6 @@ import { ADHESION_CAP_MESSAGE, adhesionCapStatus, createMembership, defaultPlan 
 import { sendTemplate } from "@/lib/server/email";
 
 const MAX_BODY = MAX_AUTH_FILES * MAX_AUTH_FILE_BYTES + 256 * 1024;
-const str = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 /** Liste des membres : réservée aux administrateurs. */
 export async function GET() {

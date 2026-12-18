@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, FileText, Paperclip, X } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Check, Field, inputCls } from "@/components/ui/form";
@@ -53,9 +53,11 @@ export function InscriptionClient({ capReached }: { capReached: boolean }) {
     guardianConsent: false, rules: false, privacy: false, image: false,
   });
   // Session connue après le premier rendu : pré-remplissage du compte client à ce moment-là.
-  useEffect(() => {
+  const [seenSession, setSeenSession] = useState<typeof session | null>(null);
+  if (seenSession !== session) {
+    setSeenSession(session);
     if (upgrading && session.status === "member") setV((p) => ({ ...p, firstName: p.firstName || session.firstName, lastName: p.lastName || session.lastName, email: session.email, password: "Compte-existant-0" }));
-  }, [upgrading, session]);
+  }
   const [files, setFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");

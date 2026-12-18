@@ -48,6 +48,7 @@ export function MesDonneesClient({ types }: { types: Array<{ value: string; labe
           <h2 id="mon-compte" className="t-h3">Mon compte</h2>
           <p className="mt-3 max-w-xl text-white/75 t-small">Vous êtes connectée : vous pouvez récupérer toutes vos données ou supprimer votre compte immédiatement.</p>
           <div className="mt-6 flex flex-wrap gap-3">
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- téléchargement de fichier */}
             <a href="/api/members/export" className={btn}><Download aria-hidden className="size-4" /> Télécharger mes données (JSON)</a>
             <Link href="/profil" className={btn}>Modifier mon mot de passe</Link>
           </div>

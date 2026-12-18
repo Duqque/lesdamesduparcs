@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { redirectTo } from "@/lib/server/http";
 import { eur, fmtDate, fmtDateTime } from "@/lib/admin/format";
 import { pick } from "@/lib/admin/params";

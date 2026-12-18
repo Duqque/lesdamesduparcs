@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Clock, RotateCw, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { clearCart } from "@/lib/cart";
@@ -31,7 +31,7 @@ export function PaymentStatusClient({ mode }: { mode: "retour" | "erreur" | "ann
   const [waited, setWaited] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const started = useRef(Date.now());
+  const [started] = useState(() => ({ at: Date.now() }));
 
   useEffect(() => {
     let stop = false;
@@ -42,10 +42,10 @@ export function PaymentStatusClient({ mode }: { mode: "retour" | "erreur" | "ann
         const data = r.ok ? ((await r.json()) as OrderStatus) : null;
         if (stop) return;
         setOrder(data);
-        setWaited(Math.round((Date.now() - started.current) / 1000));
+        setWaited(Math.round((Date.now() - started.at) / 1000));
         if (data?.status === "PAID") clearCart();
         // Interroge le serveur toutes les 3 s pendant 3 minutes tant que le paiement n'est pas confirmé.
-        if (data && data.status === "PAYMENT_PENDING" && mode === "retour" && Date.now() - started.current < 180_000) timer = setTimeout(load, 3000);
+        if (data && data.status === "PAYMENT_PENDING" && mode === "retour" && Date.now() - started.at < 180_000) timer = setTimeout(load, 3000);
       } catch {
         if (!stop) setOrder(null);
       }
@@ -55,7 +55,7 @@ export function PaymentStatusClient({ mode }: { mode: "retour" | "erreur" | "ann
       stop = true;
       clearTimeout(timer);
     };
-  }, [id, token, mode]);
+  }, [id, token, mode, started.at]);
 
   const retry = useCallback(async () => {
     setBusy(true);

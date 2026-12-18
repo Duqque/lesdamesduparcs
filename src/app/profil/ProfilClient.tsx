@@ -34,31 +34,9 @@ const txStatus = { paid: "Payé", pending: "En attente de paiement", failed: "É
 function AdhesionSection({ season, endsAt, flash }: { season: string; endsAt: string; flash?: string }) {
   const { session, refresh } = useAuth();
   const state = session.status === "member" ? session.membership : "none";
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
   useEffect(() => {
     if (flash === "paye") void refresh();
   }, [flash, refresh]);
-
-  async function start() {
-    setBusy(true);
-    setMessage(null);
-    try {
-      const res = await fetch("/api/members/adhesion", { method: "POST" });
-      const out = (await res.json()) as { error?: string; url?: string; state?: string; message?: string };
-      if (!res.ok) return setMessage(out.error ?? "Impossible de lancer le paiement.");
-      if (out.url) {
-        window.location.href = out.url;
-        return;
-      }
-      setMessage(out.message ?? null);
-      await refresh();
-    } catch {
-      setMessage("Impossible de lancer le paiement. Vérifiez votre connexion et réessayez.");
-    } finally {
-      setBusy(false);
-    }
-  }
 
   const label = state === "expired" ? "Renouveler mon adhésion" : state === "pending" ? "Finaliser mon adhésion" : "Adhérer pour la saison";
   return (
@@ -78,7 +56,6 @@ function AdhesionSection({ season, endsAt, flash }: { season: string; endsAt: st
           <div className="mt-6">
             <Button size="lg" href="/rejoindre-le-groupe/paiement">{label}</Button>
           </div>
-          {message && <p role="status" className="mt-4 max-w-xl font-body text-[14px] leading-[1.7] text-white">{message}</p>}
         </>
       )}
     </Section>
@@ -483,7 +460,7 @@ function MemberSpace({ welcome, adhesion }: { welcome: boolean; adhesion?: strin
           type="button"
           onClick={async () => {
             await fetch("/api/auth/logout-all", { method: "POST" });
-            window.location.href = "/connexion";
+            window.location.href = new URL("/connexion", window.location.origin).href;
           }}
           className="mt-8 font-body text-[14px] text-mist underline underline-offset-4 hover:text-white"
         >

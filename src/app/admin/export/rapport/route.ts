@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { redirectTo } from "@/lib/server/http";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { audit, getAdmin, isFresh } from "@/lib/server/admin-auth";

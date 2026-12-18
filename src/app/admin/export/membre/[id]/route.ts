@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { redirectTo } from "@/lib/server/http";
 import { audit, getAdmin, isFresh } from "@/lib/server/admin-auth";
 import { getTransactions, membershipsOf } from "@/lib/server/business";
