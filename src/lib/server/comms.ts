@@ -19,6 +19,7 @@ import { syncAllDiscordRoles } from "./discord/sync";
 import { SITE_URL } from "@/lib/site-url";
 
 export const SEGMENTS = [
+  { key: "paid", label: "Adhérentes ayant validé le paiement de leur adhésion" },
   { key: "all", label: "Toutes les adhérentes actives" },
   { key: "new", label: "Nouvelles adhérentes (30 jours)" },
   { key: "participants", label: "Participantes à un événement" },
@@ -37,6 +38,7 @@ export async function recipientsFor(audience: string[]) {
   const participants = new Set(regs.filter((r) => r.status !== "cancelled" && r.status !== "refunded" && r.status !== "waitlist").map((r) => r.memberNumber));
   const since = Date.now() - 30 * 86_400_000;
   const match = (r: MemberRow, key: string) =>
+    key === "paid" ? r.status === "active" && r.kind === "adherente" :
     key === "all" ? r.status === "active" :
     key === "new" ? new Date(r.joinedAt).getTime() >= since :
     key === "participants" ? participants.has(r.member.memberNumber) :
